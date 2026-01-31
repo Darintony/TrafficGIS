@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Kochi Smart-City | AI Traffic Command Center</title>
+
+    <!-- Leaflet & Chart.js -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root { --bg: #0f172a; --accent: #38bdf8; --panel: rgba(30, 41, 59, 0.9); }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: white; overflow: hidden; }
+        .main-container { display: flex; height: 100vh; width: 100vw; }
+
+        /* LEFT PANEL */
+        .side-panel {
+            width: 40%;
+            background: #000;
+            border-right: 2px solid #334155;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-header {
+            background: #1e293b;
+            padding: 15px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .video-feed {
+            width: 100%;
+            border-bottom: 2px solid #334155;
+        }
+
+        .chart-container {
+            flex-grow: 1;
+            padding: 20px;
+            background: #0f172a;
+        }
+
+        /* MAP SIDE */
+        .map-side { width: 60%; position: relative; }
+        #map { height: 100%; width: 100%; }
+
+        .stats-box {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--panel);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            width: 260px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+
+        .heavy { background: #ef4444; }
+        .normal { background: #10b981; }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <!-- LEFT: AI VIDEO + GRAPH -->
+    <div class="side-panel">
+
+        <div class="video-header" id="cam-label">
+            🔴 LIVE AI ANALYSIS: Vyttila_Hub
+        </div>
+
+        <!-- 🔥 REAL-TIME AI VIDEO STREAM FROM FLASK -->
+        <img 
+            src="{{ url_for('video_feed') }}" 
+            class="video-feed"
+        >
+
+        <div class="chart-container">
+            <h4 style="margin: 0 0 10px 0; color: #38bdf8;">
+                TRAFFIC VOLUME TREND
+            </h4>
+            <canvas id="trafficChart"></canvas>
+        </div>
+    </div>
+
+    <!-- RIGHT: MAP -->
+    <div class="map-side">
+
+        <div class="stats-box">
+            <h3 style="margin:0 0 10px 0; color:#38bdf8;">UNIT CONTROL</h3>
+
+            <select id="cam-select">
+                <option value="Vyttila_Hub">Unit 01: Vyttila Hub</option>
+                <option value="Edappally_Junction">Unit 02: Edappally Junction</option>
+                <option value="MG_Road">Unit 03: MG Road South</option>
+            </select>
+
+            <hr style="border-color:#334155; margin:15px 0;">
+
+            <b>STATUS:</b>
+            <span id="status-text" class="status-badge normal">SYNCING</span>
+            <br><br>
+
+            <b>VEHICLE COUNT:</b>
+            <span id="count-text" style="font-size:2rem; color:#38bdf8;">0</span>
+        </div>
+
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    /* ---------------- CHART ---------------- */
+    const ctx = document.getElementById('trafficChart').getContext('2d');
+    const trafficChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: [],
+            datasets: [{
+                data: [],
+                borderColor: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.2)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true },
+                x: { display: true }
+            }
+        }
+    });
+
+    /* ---------------- MAP ---------------- */
+    const map = L.map('map', { center: [9.9667, 76.3167], zoom: 15 });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+
+    let marker = L.circleMarker([9.9667, 76.3167], {
+        radius: 18,
+        fillOpacity: 0.8
+    }).addTo(map);
+
+    let selectedCam = "Vyttila_Hub";
+
+    document.getElementById('cam-select').onchange = e => {
+        selectedCam = e.target.value;
+        trafficChart.data.labels = [];
+        trafficChart.data.datasets[0].data = [];
+        trafficChart.update();
+    };
+
+    async function update() {
+        try {
+            const res = await fetch('/traffic_data');
+            const allData = await res.json();
+            const data = allData[selectedCam];
+
+            const heavy = data.congestion === "Heavy";
+
+            map.flyTo(data.location, 16);
+            marker.setLatLng(data.location);
+            marker.setStyle({
+                color: heavy ? "#ef4444" : "#10b981",
+                fillColor: heavy ? "#ef4444" : "#10b981"
+            });
+
+            document.getElementById("status-text").innerText = data.congestion;
+            document.getElementById("status-text").className =
+                "status-badge " + (heavy ? "heavy" : "normal");
+
+            document.getElementById("count-text").innerText = data.count;
+            document.getElementById("cam-label").innerText =
+                `🔴 LIVE AI ANALYSIS: ${selectedCam}`;
+
+            const time = new Date().toLocaleTimeString();
+            if (trafficChart.data.labels.length > 10) {
+                trafficChart.data.labels.shift();
+                trafficChart.data.datasets[0].data.shift();
+            }
+
+            trafficChart.data.labels.push(time);
+            trafficChart.data.datasets[0].data.push(data.count);
+            trafficChart.update();
+
+        } catch (e) {
+            console.log("Waiting for traffic data...");
+        }
+    }
+
+    setInterval(update, 5000);
+    update();
+</script>
+
+</body>
+</html>
