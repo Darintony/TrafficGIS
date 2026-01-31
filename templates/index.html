@@ -53,6 +53,8 @@
             border-radius: 12px;
             border: 1px solid #334155;
             width: 260px;
+            max-height: calc(100vh - 40px);
+            overflow: auto;
         }
 
         .status-badge {
@@ -74,10 +76,546 @@
             border-radius: 4px;
             margin-top: 10px;
         }
+
+        /* INTERACTIONS */
+        .meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 6px;
+            font-size: 0.86rem;
+            color: #cbd5e1;
+        }
+
+        .live-chip { display: inline-flex; align-items: center; gap: 8px; }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #10b981;
+            box-shadow: 0 0 0 rgba(16, 185, 129, 0.55);
+            animation: pulse 1.8s infinite;
+        }
+
+        .live-dot.down { background: #ef4444; animation: none; box-shadow: none; }
+        .live-dot.paused { background: #f59e0b; animation: none; box-shadow: none; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+            70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .control-row { display: flex; gap: 10px; margin-top: 10px; }
+
+        .control-btn {
+            flex: 1;
+            appearance: none;
+            border: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.6);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 9px 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover { border-color: #475569; }
+        .control-btn.primary { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.18); }
+        .control-btn.primary:hover { background: rgba(14, 165, 233, 0.28); }
+
+        .toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            user-select: none;
+        }
+
+        .toggle input { transform: scale(1.05); }
+
+        .event-log {
+            margin-top: 10px;
+            border: 1px solid #334155;
+            background: rgba(2, 6, 23, 0.35);
+            border-radius: 12px;
+            padding: 10px;
+            max-height: 160px;
+            overflow: auto;
+            font-size: 0.84rem;
+            color: #cbd5e1;
+        }
+
+        .event-item { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; }
+        .event-item:first-child { margin-top: 0; }
+        .event-time { color: #94a3b8; white-space: nowrap; }
+
+        /* TOASTS */
+        .toast-container {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 7000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            min-width: 260px;
+            max-width: 360px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.96);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+            padding: 12px 12px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            color: #e2e8f0;
+        }
+
+        .toast .toast-msg { font-size: 0.92rem; line-height: 1.25; }
+        .toast .toast-x {
+            appearance: none;
+            border: 1px solid #334155;
+            background: rgba(2, 6, 23, 0.35);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 6px 8px;
+            cursor: pointer;
+        }
+
+        .toast.toast--info { border-left: 5px solid #38bdf8; }
+        .toast.toast--warn { border-left: 5px solid #f59e0b; }
+        .toast.toast--danger { border-left: 5px solid #ef4444; }
+
+        /* WELCOME MODAL */
+        .welcome-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(6px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 22px;
+        }
+
+        .welcome-backdrop.show { display: flex; }
+
+        .welcome-modal {
+            width: min(920px, 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(51, 65, 85, 0.9);
+            background: rgba(15, 23, 42, 0.92);
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .welcome-modal::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            background: radial-gradient(60% 60% at 15% 10%, rgba(56, 189, 248, 0.35), transparent 60%),
+                        radial-gradient(60% 60% at 85% 25%, rgba(16, 185, 129, 0.22), transparent 55%),
+                        radial-gradient(60% 60% at 60% 95%, rgba(239, 68, 68, 0.18), transparent 55%),
+                        linear-gradient(120deg, rgba(56, 189, 248, 0.28), rgba(15, 23, 42, 0) 40%),
+                        linear-gradient(300deg, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0) 55%);
+            opacity: 0.9;
+            pointer-events: none;
+            filter: blur(0px);
+        }
+
+        .welcome-modal::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(1200px 480px at 20% 0%, rgba(56, 189, 248, 0.08), transparent 60%);
+            pointer-events: none;
+        }
+
+        .welcome-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 18px;
+            background: rgba(30, 41, 59, 0.8);
+            border-bottom: 1px solid #334155;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-title {
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #e2e8f0;
+        }
+
+        .welcome-title .accent {
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-close {
+            appearance: none;
+            border: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.6);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 8px 10px;
+            cursor: pointer;
+        }
+
+        .welcome-close:hover { border-color: #475569; }
+
+        .welcome-body {
+            padding: 18px;
+            color: #cbd5e1;
+            line-height: 1.45;
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-body p { margin: 0 0 12px 0; }
+
+        .welcome-hero {
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 14px;
+            padding: 14px;
+            background: rgba(2, 6, 23, 0.28);
+        }
+
+        .welcome-kicker {
+            display: inline-flex;
+            gap: 10px;
+            align-items: center;
+            color: #94a3b8;
+            font-size: 0.82rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .welcome-kicker .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #38bdf8;
+            box-shadow: 0 0 0 rgba(56, 189, 248, 0.6);
+            animation: pulse 1.8s infinite;
+        }
+
+        .welcome-hero h2 {
+            margin: 10px 0 6px 0;
+            font-size: 1.4rem;
+            line-height: 1.15;
+            color: #e2e8f0;
+        }
+
+        .welcome-hero p { margin: 0; color: #cbd5e1; }
+
+        .welcome-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .welcome-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(51, 65, 85, 0.9);
+            background: rgba(15, 23, 42, 0.55);
+            padding: 8px 10px;
+            border-radius: 999px;
+            color: #e2e8f0;
+            font-weight: 700;
+            font-size: 0.9rem;
+            transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+        }
+
+        .welcome-chip:hover {
+            transform: translateY(-1px);
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .welcome-chip svg { width: 16px; height: 16px; color: #38bdf8; }
+
+        .welcome-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .welcome-tab {
+            appearance: none;
+            border: 1px solid rgba(51, 65, 85, 0.9);
+            background: rgba(15, 23, 42, 0.55);
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 8px 10px;
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 0.9rem;
+            transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+        }
+
+        .welcome-tab:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); }
+        .welcome-tab.active { color: #0b1220; background: linear-gradient(90deg, #38bdf8, #22c55e); border-color: transparent; }
+
+        .welcome-panel {
+            margin-top: 12px;
+            border: 1px solid rgba(51, 65, 85, 0.85);
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.28);
+            padding: 14px;
+        }
+
+        .welcome-panel-title {
+            font-weight: 900;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+        }
+
+        .welcome-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 760px) {
+            .welcome-grid-3 { grid-template-columns: 1fr; }
+            .tech-grid { grid-template-columns: 1fr; }
+        }
+
+        .welcome-card {
+            border: 1px solid rgba(51, 65, 85, 0.9);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(15, 23, 42, 0.45);
+            transition: transform 120ms ease, border-color 120ms ease;
+        }
+
+        .welcome-card:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); }
+        .welcome-card b { color: #38bdf8; }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tech-card {
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(2, 6, 23, 0.35);
+        }
+
+        .tech-card b { color: #38bdf8; }
+
+        .welcome-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            border-top: 1px solid #334155;
+            background: rgba(15, 23, 42, 0.8);
+            position: relative;
+            z-index: 1;
+        }
+
+        .welcome-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .welcome-primary {
+            appearance: none;
+            border: 1px solid #0ea5e9;
+            background: rgba(14, 165, 233, 0.18);
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .welcome-primary:hover { background: rgba(14, 165, 233, 0.28); }
+
+        .welcome-checkbox {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            user-select: none;
+            color: #cbd5e1;
+            font-size: 0.92rem;
+        }
     </style>
 </head>
 
 <body>
+
+<!-- WELCOME WINDOW -->
+<div class="welcome-backdrop" id="welcome-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-modal">
+        <div class="welcome-header">
+            <div class="welcome-title" id="welcome-title">Hello — welcome to <span class="accent">Kochi Smart-City</span> | AI Traffic Command Center</div>
+            <button class="welcome-close" id="welcome-close" title="Close">Esc</button>
+        </div>
+        <div class="welcome-body">
+            <div class="welcome-hero">
+                <div class="welcome-kicker"><span class="dot"></span> SMART CITY • AI • GIS • REAL-TIME</div>
+                <h2>AI-powered traffic counting, vehicle categorization, and GIS visualization</h2>
+                <p>
+                    Monitor live video feeds, track congestion status, and visualize traffic flow on an interactive map—built as a
+                    command-center experience.
+                </p>
+
+                <div class="welcome-chip-row">
+                    <div class="welcome-chip" title="YOLOv8 + tracking">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        AI Analytics
+                    </div>
+                    <div class="welcome-chip" title="Vehicle count + trend">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5m0 14h16"/><path d="M7 15l3-3 3 2 5-6"/></svg>
+                        Counting + Trends
+                    </div>
+                    <div class="welcome-chip" title="Mapping + basemaps">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-4.5 7-11a7 7 0 1 0-14 0c0 6.5 7 11 7 11z"/><path d="M12 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
+                        GIS Platform
+                    </div>
+                    <div class="welcome-chip" title="Interactive controls">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M2 12h20"/></svg>
+                        Live Controls
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-tabs" role="tablist" aria-label="Welcome sections">
+                <button class="welcome-tab active" data-tab="overview" role="tab" aria-selected="true">Overview</button>
+                <button class="welcome-tab" data-tab="problem" role="tab" aria-selected="false">Problem</button>
+                <button class="welcome-tab" data-tab="tech" role="tab" aria-selected="false">Technologies</button>
+                <button class="welcome-tab" data-tab="gis" role="tab" aria-selected="false">GIS</button>
+            </div>
+
+            <div class="welcome-panel" id="welcome-panel-overview" data-panel="overview" role="tabpanel">
+                <div class="welcome-panel-title">Quick tour</div>
+                <div class="welcome-grid-3">
+                    <div class="welcome-card">
+                        <b>Live AI stream</b><br>
+                        Vehicles are detected and tracked from video, then summarized as traffic intelligence.
+                    </div>
+                    <div class="welcome-card">
+                        <b>Traffic flow</b><br>
+                        A moving “traffic stretch” overlay shows congestion color (Normal/Heavy) like a navigation app.
+                    </div>
+                    <div class="welcome-card">
+                        <b>Command controls</b><br>
+                        Pause/resume, set refresh rate, export data, and switch satellite basemaps.
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-panel" id="welcome-panel-problem" data-panel="problem" role="tabpanel" style="display:none;">
+                <div class="welcome-panel-title">Problem statement</div>
+                <div class="welcome-grid-3">
+                    <div class="welcome-card">
+                        <b>Traffic counting</b><br>
+                        Count vehicles crossing a reference line to estimate traffic volume in real time.
+                    </div>
+                    <div class="welcome-card">
+                        <b>Vehicle categorization</b><br>
+                        Classify vehicles into categories (car / bike / bus / truck) for richer insights.
+                    </div>
+                    <div class="welcome-card">
+                        <b>GIS decision support</b><br>
+                        Visualize congestion on a map so operators can respond faster and plan interventions.
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-panel" id="welcome-panel-tech" data-panel="tech" role="tabpanel" style="display:none;">
+                <div class="welcome-panel-title">Technologies behind this</div>
+                <div class="tech-grid">
+                    <div class="tech-card">
+                        <b>Flask (Python)</b><br>
+                        Serves the web UI, API (`/traffic_data`) and the video stream (`/video_feed`).
+                    </div>
+                    <div class="tech-card">
+                        <b>Ultralytics YOLOv8</b><br>
+                        Vehicle detection + tracking and categorization (car/bike/bus/truck).
+                    </div>
+                    <div class="tech-card">
+                        <b>OpenCV</b><br>
+                        Frame processing, overlays, and streaming pipeline.
+                    </div>
+                    <div class="tech-card">
+                        <b>Chart.js</b><br>
+                        Live trend chart for counts over time.
+                    </div>
+                    <div class="tech-card">
+                        <b>Leaflet</b><br>
+                        Interactive maps, layers, and traffic visualization.
+                    </div>
+                    <div class="tech-card">
+                        <b>Basemaps</b><br>
+                        CARTO / OSM / Esri / NASA GIBS (no API key required).
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-panel" id="welcome-panel-gis" data-panel="gis" role="tabpanel" style="display:none;">
+                <div class="welcome-panel-title">GIS platform</div>
+                <div class="welcome-grid-3">
+                    <div class="welcome-card">
+                        <b>Camera units</b><br>
+                        Each unit maps to a location + a road stretch for visual monitoring.
+                    </div>
+                    <div class="welcome-card">
+                        <b>Basemap switching</b><br>
+                        Choose street maps or satellite imagery depending on the operation context.
+                    </div>
+                    <div class="welcome-card">
+                        <b>Operational view</b><br>
+                        Map overlays + status badges give a quick “what’s happening” snapshot.
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="welcome-footer">
+            <label class="welcome-checkbox">
+                <input type="checkbox" id="welcome-dont-show">
+                Don’t show again
+            </label>
+            <div class="welcome-actions">
+                <button class="welcome-primary" id="welcome-ok">Enter dashboard</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
 <div class="main-container">
 
@@ -116,12 +654,70 @@
 
             <hr style="border-color:#334155; margin:15px 0;">
 
+            <b>MAP LAYER:</b>
+            <select id="basemap-select">
+                <option value="dark" selected>Dark (CARTO)</option>
+                <option value="osm">Street (OpenStreetMap)</option>
+                <option value="esri_sat">Satellite (Esri World Imagery)</option>
+                <option value="esri_sat_labels">Satellite + Labels (Esri)</option>
+                <option value="nasa_truecolor">Satellite (NASA True Color)</option>
+            </select>
+
+            <hr style="border-color:#334155; margin:15px 0;">
+
             <b>STATUS:</b>
             <span id="status-text" class="status-badge normal">SYNCING</span>
             <br><br>
 
             <b>VEHICLE COUNT:</b>
             <span id="count-text" style="font-size:2rem; color:#38bdf8;">0</span>
+
+            <div style="margin-top:10px;">
+                <div class="meta-row">
+                    <span class="live-chip">
+                        <span class="live-dot" id="live-dot"></span>
+                        <b id="live-text">LIVE</b>
+                    </span>
+                    <span id="last-update">—</span>
+                </div>
+                <div class="meta-row">
+                    <span>Latency</span>
+                    <span id="latency-text">—</span>
+                </div>
+            </div>
+
+            <div class="control-row">
+                <button class="control-btn" id="toggle-updates" title="Space">Pause</button>
+                <button class="control-btn" id="export-json">Export</button>
+            </div>
+
+            <div class="control-row">
+                <button class="control-btn" id="fit-stretch">Fit stretch</button>
+                <button class="control-btn primary" id="about-btn" title="?">About</button>
+            </div>
+
+            <label class="toggle">
+                <span>Auto-follow map</span>
+                <input type="checkbox" id="auto-follow" checked>
+            </label>
+
+            <label class="toggle">
+                <span>Alerts</span>
+                <input type="checkbox" id="alerts-enabled" checked>
+            </label>
+
+            <b style="display:block; margin-top:10px;">Refresh rate</b>
+            <select id="refresh-select">
+                <option value="1000">1 second</option>
+                <option value="2000">2 seconds</option>
+                <option value="5000" selected>5 seconds</option>
+                <option value="10000">10 seconds</option>
+            </select>
+
+            <b style="display:block; margin-top:12px;">Activity</b>
+            <div class="event-log" id="event-log">
+                <div class="event-item"><span>Waiting for data…</span><span class="event-time">—</span></div>
+            </div>
         </div>
 
         <div id="map"></div>
@@ -133,6 +729,105 @@
 
 <script>
     /* ---------------- CHART ---------------- */
+    // Welcome window (stored in localStorage)
+    const WELCOME_STORAGE_KEY = "trafficgis_welcome_dismissed_v1";
+    const welcomeBackdrop = document.getElementById("welcome-backdrop");
+    const welcomeCloseBtn = document.getElementById("welcome-close");
+    const welcomeOkBtn = document.getElementById("welcome-ok");
+    const welcomeDontShow = document.getElementById("welcome-dont-show");
+
+    function openWelcome() {
+        if (!welcomeBackdrop) return;
+        welcomeBackdrop.classList.add("show");
+    }
+
+    function closeWelcome() {
+        if (!welcomeBackdrop) return;
+        if (welcomeDontShow && welcomeDontShow.checked) {
+            localStorage.setItem(WELCOME_STORAGE_KEY, "1");
+        }
+        welcomeBackdrop.classList.remove("show");
+    }
+
+    // Show on first load (unless dismissed)
+    try {
+        if (localStorage.getItem(WELCOME_STORAGE_KEY) !== "1") {
+            openWelcome();
+        }
+    } catch (_) {
+        // If storage is blocked, just show it.
+        openWelcome();
+    }
+
+    if (welcomeOkBtn) welcomeOkBtn.addEventListener("click", closeWelcome);
+    if (welcomeCloseBtn) welcomeCloseBtn.addEventListener("click", closeWelcome);
+    if (welcomeBackdrop) {
+        welcomeBackdrop.addEventListener("click", (e) => {
+            if (e.target === welcomeBackdrop) closeWelcome();
+        });
+    }
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && welcomeBackdrop && welcomeBackdrop.classList.contains("show")) {
+            closeWelcome();
+        }
+    });
+
+    // Welcome tabs
+    const welcomeTabs = Array.from(document.querySelectorAll(".welcome-tab"));
+    const welcomePanels = Array.from(document.querySelectorAll(".welcome-panel"));
+    function setWelcomeTab(tabName) {
+        welcomeTabs.forEach((btn) => {
+            const active = btn.dataset.tab === tabName;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        welcomePanels.forEach((panel) => {
+            const active = panel.dataset.panel === tabName;
+            panel.style.display = active ? "" : "none";
+        });
+    }
+    welcomeTabs.forEach((btn) => btn.addEventListener("click", () => setWelcomeTab(btn.dataset.tab)));
+
+    // Toasts
+    const toastContainer = document.getElementById("toast-container");
+    function showToast(message, type = "info", timeoutMs = 3500) {
+        if (!toastContainer) return;
+        const toast = document.createElement("div");
+        toast.className = `toast toast--${type}`;
+        toast.innerHTML = `
+            <div class="toast-msg">${message}</div>
+            <button class="toast-x" title="Dismiss">×</button>
+        `;
+        const close = () => {
+            if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+        };
+        toast.querySelector(".toast-x")?.addEventListener("click", close);
+        toastContainer.appendChild(toast);
+        window.setTimeout(close, timeoutMs);
+    }
+
+    // UI settings (persisted)
+    const SETTINGS_STORAGE_KEY = "trafficgis_ui_settings_v1";
+    const defaultSettings = { intervalMs: 5000, autoFollow: true, alerts: true };
+    function loadSettings() {
+        try {
+            const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+            if (!raw) return { ...defaultSettings };
+            const parsed = JSON.parse(raw);
+            return {
+                intervalMs: Number(parsed.intervalMs ?? defaultSettings.intervalMs),
+                autoFollow: Boolean(parsed.autoFollow ?? defaultSettings.autoFollow),
+                alerts: Boolean(parsed.alerts ?? defaultSettings.alerts)
+            };
+        } catch (_) {
+            return { ...defaultSettings };
+        }
+    }
+    function saveSettings(settings) {
+        try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings)); } catch (_) {}
+    }
+    const settings = loadSettings();
+
     const ctx = document.getElementById('trafficChart').getContext('2d');
     const trafficChart = new Chart(ctx, {
         type: 'line',
@@ -158,36 +853,296 @@
 
     /* ---------------- MAP ---------------- */
     const map = L.map('map', { center: [9.9667, 76.3167], zoom: 15 });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+    const tileAttributionOSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    const tileAttributionCARTO = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+    const tileAttributionEsri = 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community';
+    const tileAttributionNASA = 'Imagery courtesy NASA EOSDIS GIBS';
 
-    let marker = L.circleMarker([9.9667, 76.3167], {
-        radius: 18,
-        fillOpacity: 0.8
+    const baseLayers = {
+        dark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            maxZoom: 20,
+            attribution: tileAttributionCARTO
+        }),
+        osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: tileAttributionOSM
+        }),
+        esri_sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            maxZoom: 19,
+            attribution: tileAttributionEsri
+        }),
+        // Static date for a stable, keyless satellite layer.
+        nasa_truecolor: L.tileLayer('https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/2025-01-01/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg', {
+            // GIBS has limited native zoom; allow Leaflet to overzoom so it still shows at street-level zooms.
+            maxNativeZoom: 9,
+            maxZoom: 19,
+            attribution: tileAttributionNASA
+        })
+    };
+
+    const esriLabelsOverlay = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        {
+            maxZoom: 19,
+            attribution: tileAttributionEsri,
+            opacity: 0.95
+        }
+    );
+
+    let currentBaseLayer = baseLayers.dark.addTo(map);
+
+    // "Google Maps-like" traffic overlay: a long stretch line with moving dashes.
+    // These are lightweight demo segments (lat, lon) per camera.
+    const cameraSegments = {
+        Vyttila_Hub: [
+            [9.9710, 76.3148],
+            [9.9687, 76.3160],
+            [9.9656, 76.3169],
+            [9.9628, 76.3178]
+        ],
+        Edappally_Junction: [
+            [10.0310, 76.3104],
+            [10.0274, 76.3110],
+            [10.0241, 76.3115],
+            [10.0212, 76.3119]
+        ],
+        MG_Road: [
+            [9.9780, 76.2837],
+            [9.9752, 76.2840],
+            [9.9723, 76.2844],
+            [9.9696, 76.2849]
+        ]
+    };
+
+    const trafficBase = L.polyline([], {
+        color: '#334155',
+        weight: 10,
+        opacity: 0.55,
+        lineCap: 'round',
+        lineJoin: 'round'
     }).addTo(map);
 
+    const trafficFlow = L.polyline([], {
+        color: '#10b981',
+        weight: 6,
+        opacity: 0.95,
+        lineCap: 'round',
+        lineJoin: 'round',
+        // Leaflet will apply this to the SVG path element, making it easy to select/animate.
+        className: 'traffic-flow'
+    }).addTo(map);
+
+    function midPointOfLatLngs(latlngs) {
+        if (!latlngs || latlngs.length === 0) return null;
+        const midIdx = Math.floor(latlngs.length / 2);
+        return latlngs[midIdx];
+    }
+
+    function ensureFlowDashStyle() {
+        // Apply dash styling to the actual SVG path when available.
+        const pathEl = trafficFlow._path;
+        if (!pathEl) return false;
+        pathEl.setAttribute('stroke-dasharray', '10 10');
+        pathEl.setAttribute('stroke-dashoffset', '0');
+        return true;
+    }
+
+    let dashOffset = 0;
+    function animateTrafficFlow() {
+        // Marching-ants dash animation to simulate moving traffic.
+        const pathEl = trafficFlow._path;
+        if (pathEl) {
+            dashOffset = (dashOffset + 1.2) % 1000;
+            pathEl.setAttribute('stroke-dashoffset', String(-dashOffset));
+        }
+        requestAnimationFrame(animateTrafficFlow);
+    }
+    animateTrafficFlow();
+
     let selectedCam = "Vyttila_Hub";
+    let lastAllData = null;
+    let lastOnline = true;
+    const lastCongestionByCam = {};
+    const eventLog = [];
+
+    const liveDotEl = document.getElementById("live-dot");
+    const liveTextEl = document.getElementById("live-text");
+    const lastUpdateEl = document.getElementById("last-update");
+    const latencyEl = document.getElementById("latency-text");
+    const eventLogEl = document.getElementById("event-log");
+    const pauseBtn = document.getElementById("toggle-updates");
+    const exportBtn = document.getElementById("export-json");
+    const fitBtn = document.getElementById("fit-stretch");
+    const aboutBtn = document.getElementById("about-btn");
+    const autoFollowEl = document.getElementById("auto-follow");
+    const alertsEl = document.getElementById("alerts-enabled");
+    const refreshSelectEl = document.getElementById("refresh-select");
+
+    function setLiveState(state) {
+        if (!liveDotEl || !liveTextEl) return;
+        liveDotEl.classList.remove("down", "paused");
+        if (state === "down") {
+            liveDotEl.classList.add("down");
+            liveTextEl.textContent = "OFFLINE";
+            return;
+        }
+        if (state === "paused") {
+            liveDotEl.classList.add("paused");
+            liveTextEl.textContent = "PAUSED";
+            return;
+        }
+        liveTextEl.textContent = "LIVE";
+    }
+
+    function addEvent(message) {
+        const t = new Date().toLocaleTimeString();
+        eventLog.unshift({ t, message });
+        if (eventLog.length > 10) eventLog.length = 10;
+        if (!eventLogEl) return;
+        eventLogEl.innerHTML = eventLog
+            .map((e) => `<div class="event-item"><span>${e.message}</span><span class="event-time">${e.t}</span></div>`)
+            .join("");
+    }
+
+    // Apply persisted settings to UI
+    if (autoFollowEl) autoFollowEl.checked = settings.autoFollow;
+    if (alertsEl) alertsEl.checked = settings.alerts;
+    if (refreshSelectEl) refreshSelectEl.value = String(settings.intervalMs);
+
+    if (aboutBtn) aboutBtn.addEventListener("click", openWelcome);
+
+    function exportSelectedJson() {
+        const data = lastAllData?.[selectedCam];
+        if (!data) {
+            showToast("No data yet to export.", "warn");
+            return;
+        }
+        const payload = { camera: selectedCam, exportedAt: new Date().toISOString(), data };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        const safeCam = selectedCam.replace(/[^a-z0-9_-]/gi, "_");
+        a.href = URL.createObjectURL(blob);
+        a.download = `traffic_${safeCam}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        addEvent(`Exported ${selectedCam} JSON`);
+    }
+    if (exportBtn) exportBtn.addEventListener("click", exportSelectedJson);
+
+    function fitSelectedStretch() {
+        const segment = cameraSegments[selectedCam];
+        if (!segment || segment.length < 2) return;
+        map.fitBounds(L.latLngBounds(segment), { padding: [30, 30] });
+        addEvent(`Fit stretch: ${selectedCam}`);
+    }
+    if (fitBtn) fitBtn.addEventListener("click", fitSelectedStretch);
+
+    if (autoFollowEl) {
+        autoFollowEl.addEventListener("change", () => {
+            settings.autoFollow = Boolean(autoFollowEl.checked);
+            saveSettings(settings);
+            addEvent(`Auto-follow: ${settings.autoFollow ? "on" : "off"}`);
+        });
+    }
+
+    if (alertsEl) {
+        alertsEl.addEventListener("change", () => {
+            settings.alerts = Boolean(alertsEl.checked);
+            saveSettings(settings);
+            addEvent(`Alerts: ${settings.alerts ? "on" : "off"}`);
+        });
+    }
+
+    let updatesPaused = false;
+    let pollTimerId = null;
+    function stopPolling() {
+        if (pollTimerId) window.clearInterval(pollTimerId);
+        pollTimerId = null;
+    }
+    function startPolling() {
+        stopPolling();
+        if (updatesPaused) return;
+        pollTimerId = window.setInterval(update, settings.intervalMs);
+    }
+    function setPaused(paused) {
+        updatesPaused = paused;
+        if (pauseBtn) pauseBtn.textContent = updatesPaused ? "Resume" : "Pause";
+        setLiveState(updatesPaused ? "paused" : (lastOnline ? "ok" : "down"));
+        addEvent(updatesPaused ? "Updates paused" : "Updates resumed");
+        if (!updatesPaused) update();
+        startPolling();
+    }
+    if (pauseBtn) pauseBtn.addEventListener("click", () => setPaused(!updatesPaused));
+
+    if (refreshSelectEl) {
+        refreshSelectEl.addEventListener("change", () => {
+            const ms = Number(refreshSelectEl.value);
+            if (!Number.isFinite(ms) || ms < 500) return;
+            settings.intervalMs = ms;
+            saveSettings(settings);
+            addEvent(`Refresh rate: ${Math.round(ms / 100) / 10}s`);
+            startPolling();
+        });
+    }
 
     document.getElementById('cam-select').onchange = e => {
         selectedCam = e.target.value;
         trafficChart.data.labels = [];
         trafficChart.data.datasets[0].data = [];
         trafficChart.update();
+        addEvent(`Switched unit: ${selectedCam}`);
+        update();
     };
 
+    function setBasemap(style) {
+        if (currentBaseLayer) map.removeLayer(currentBaseLayer);
+        if (map.hasLayer(esriLabelsOverlay)) map.removeLayer(esriLabelsOverlay);
+
+        if (style === 'esri_sat_labels') {
+            currentBaseLayer = baseLayers.esri_sat;
+            currentBaseLayer.addTo(map);
+            esriLabelsOverlay.addTo(map);
+            return;
+        }
+
+        currentBaseLayer = baseLayers[style] ?? baseLayers.dark;
+        currentBaseLayer.addTo(map);
+    }
+
+    document.getElementById('basemap-select').onchange = e => setBasemap(e.target.value);
+
     async function update() {
+        if (updatesPaused) return;
+        const started = performance.now();
         try {
-            const res = await fetch('/traffic_data');
+            const res = await fetch('/traffic_data', { cache: "no-store" });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const allData = await res.json();
+            lastAllData = allData;
             const data = allData[selectedCam];
+            if (!data) throw new Error(`Missing data for ${selectedCam}`);
 
             const heavy = data.congestion === "Heavy";
 
-            map.flyTo(data.location, 16);
-            marker.setLatLng(data.location);
-            marker.setStyle({
-                color: heavy ? "#ef4444" : "#10b981",
-                fillColor: heavy ? "#ef4444" : "#10b981"
-            });
+            const segment = cameraSegments[selectedCam] ?? [data.location];
+            trafficBase.setLatLngs(segment);
+            trafficFlow.setLatLngs(segment);
+
+            // Center map near the middle of the segment (feels more like a "stretch" view).
+            const mid = midPointOfLatLngs(segment) ?? data.location;
+            if (settings.autoFollow) map.flyTo(mid, 16);
+
+            trafficFlow.setStyle({ color: heavy ? "#ef4444" : "#10b981" });
+            ensureFlowDashStyle();
+
+            const tip = `${selectedCam} • ${data.congestion} • Count: ${data.count}`;
+            if (!trafficFlow.getTooltip()) {
+                trafficFlow.bindTooltip(tip, { sticky: true, direction: "top", opacity: 0.95 });
+            } else {
+                trafficFlow.setTooltipContent(tip);
+            }
 
             document.getElementById("status-text").innerText = data.congestion;
             document.getElementById("status-text").className =
@@ -198,22 +1153,57 @@
                 `🔴 LIVE AI ANALYSIS: ${selectedCam}`;
 
             const time = new Date().toLocaleTimeString();
+            if (lastUpdateEl) lastUpdateEl.textContent = time;
+            if (latencyEl) latencyEl.textContent = `${Math.round(performance.now() - started)} ms`;
+
+            if (!lastOnline) {
+                lastOnline = true;
+                setLiveState("ok");
+                addEvent("Data feed restored");
+                if (settings.alerts) showToast("Data feed restored.", "info");
+            } else {
+                setLiveState("ok");
+            }
+
+            const prevCong = lastCongestionByCam[selectedCam];
+            lastCongestionByCam[selectedCam] = data.congestion;
+            if (settings.alerts && data.congestion === "Heavy" && prevCong && prevCong !== "Heavy") {
+                showToast(`Heavy traffic detected at ${selectedCam}.`, "danger");
+                addEvent(`ALERT: Heavy traffic at ${selectedCam}`);
+            }
+
             if (trafficChart.data.labels.length > 10) {
                 trafficChart.data.labels.shift();
                 trafficChart.data.datasets[0].data.shift();
             }
-
             trafficChart.data.labels.push(time);
             trafficChart.data.datasets[0].data.push(data.count);
             trafficChart.update();
 
         } catch (e) {
-            console.log("Waiting for traffic data...");
+            if (lastOnline) {
+                lastOnline = false;
+                setLiveState("down");
+                addEvent("Data feed offline");
+                if (settings.alerts) showToast("Data feed offline. Retrying…", "warn");
+            }
         }
     }
 
-    setInterval(update, 5000);
+    // Keyboard shortcuts: Space = pause/resume, ? = About
+    document.addEventListener("keydown", (e) => {
+        if (e.key === " " && !welcomeBackdrop?.classList.contains("show")) {
+            e.preventDefault();
+            setPaused(!updatesPaused);
+        }
+        if (e.key === "?" && !welcomeBackdrop?.classList.contains("show")) {
+            openWelcome();
+        }
+    });
+
+    addEvent("Dashboard ready");
     update();
+    startPolling();
 </script>
 
 </body>
